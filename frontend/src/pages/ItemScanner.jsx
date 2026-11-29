@@ -19,27 +19,27 @@ const MAX_MB = 5;
 const SPEECH_PREFIX = "item-";
 const TOX_CLASS = { red: "tox-red", yellow: "tox-yellow", blue: "tox-blue", green: "tox-green" };
 
-function ItemResult({ item, listenLanguage, onLanguage }) {
+export function ItemResult({ item, listenLanguage, onLanguage }) {
   const { t } = useI18n();
   const [english, setEnglish] = useState(false);
   const lang = listenLanguage || item.language_code;
   const translated = useTranslatedText(item.summary_english, lang, { [item.language_code]: item.summary });
   const showEnglish = english || lang === "en";
   const text = showEnglish ? item.summary_english : translated.text || item.summary_english;
-  // The detail table and tags follow the farmer's language too (one translation call, one line per value).
+  // The detail table and tags follow the farmer's language too. Each value is translated on its own
+  // (cached), so one odd translation cannot push the whole table back to English.
   // Chemical names (active ingredient) stay as printed on the label.
-  const fieldKeys = ["used_for", "targets", "how_to_use", "safety", "category", "toxicity_meaning", "confidence"];
-  const fieldEnglish = fieldKeys.map((k) => String(item[k] ?? "").replace(/\s*\n\s*/g, " ").trim());
-  const fieldSource = item.is_farm_item && !showEnglish ? fieldEnglish.map((v) => v || "-").join("\n") : "";
-  const fieldTranslated = useTranslatedText(fieldSource, lang);
-  const fieldLines = fieldTranslated.text ? fieldTranslated.text.split("\n").map((l) => l.trim()) : [];
-  const field = (k) => {
-    const i = fieldKeys.indexOf(k);
-    if (!item[k]) return item[k];
-    return !showEnglish && fieldLines.length === fieldKeys.length && fieldLines[i] && fieldLines[i] !== "-"
-      ? fieldLines[i]
-      : item[k];
+  const want = item.is_farm_item && !showEnglish;
+  const tr = {
+    used_for: useTranslatedText(want ? item.used_for || "" : "", lang),
+    targets: useTranslatedText(want ? item.targets || "" : "", lang),
+    how_to_use: useTranslatedText(want ? item.how_to_use || "" : "", lang),
+    safety: useTranslatedText(want ? item.safety || "" : "", lang),
+    category: useTranslatedText(want ? item.category || "" : "", lang),
+    toxicity_meaning: useTranslatedText(want ? item.toxicity_meaning || "" : "", lang),
+    confidence: useTranslatedText(want ? item.confidence || "" : "", lang),
   };
+  const field = (k) => (want && item[k] && tr[k].text ? tr[k].text : item[k]);
   if (!item.is_farm_item) {
     return (
       <div className="result-head uncertain">
