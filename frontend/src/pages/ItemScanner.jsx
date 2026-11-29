@@ -5,6 +5,7 @@ import { AlertTriangle, Camera, FlaskConical, ImagePlus, Languages, PackageSearc
 import { errorMessage } from "../api/client";
 import { items } from "../api/endpoints";
 import CameraCapture from "../components/CameraCapture";
+import RelatedVideos from "../components/RelatedVideos";
 import ListenLanguage, { useTranslatedText } from "../components/ListenLanguage";
 import SpeechQueue from "../components/SpeechQueue";
 import { Card, EmptyState, PageHeader, Spinner } from "../components/ui";
@@ -25,6 +26,20 @@ function ItemResult({ item, listenLanguage, onLanguage }) {
   const translated = useTranslatedText(item.summary_english, lang, { [item.language_code]: item.summary });
   const showEnglish = english || lang === "en";
   const text = showEnglish ? item.summary_english : translated.text || item.summary_english;
+  // The detail table and tags follow the farmer's language too (one translation call, one line per value).
+  // Chemical names (active ingredient) stay as printed on the label.
+  const fieldKeys = ["used_for", "targets", "how_to_use", "safety", "category", "toxicity_meaning", "confidence"];
+  const fieldEnglish = fieldKeys.map((k) => String(item[k] ?? "").replace(/\s*\n\s*/g, " ").trim());
+  const fieldSource = item.is_farm_item && !showEnglish ? fieldEnglish.map((v) => v || "-").join("\n") : "";
+  const fieldTranslated = useTranslatedText(fieldSource, lang);
+  const fieldLines = fieldTranslated.text ? fieldTranslated.text.split("\n").map((l) => l.trim()) : [];
+  const field = (k) => {
+    const i = fieldKeys.indexOf(k);
+    if (!item[k]) return item[k];
+    return !showEnglish && fieldLines.length === fieldKeys.length && fieldLines[i] && fieldLines[i] !== "-"
+      ? fieldLines[i]
+      : item[k];
+  };
   if (!item.is_farm_item) {
     return (
       <div className="result-head uncertain">
@@ -38,10 +53,10 @@ function ItemResult({ item, listenLanguage, onLanguage }) {
   }
   const rows = [
     [t("items.ingredient"), item.active_ingredient],
-    [t("items.usedFor"), item.used_for],
-    [t("items.meantFor"), item.targets],
-    [t("items.howTo"), item.how_to_use],
-    [t("items.safety"), item.safety],
+    [t("items.usedFor"), field("used_for")],
+    [t("items.meantFor"), field("targets")],
+    [t("items.howTo"), field("how_to_use")],
+    [t("items.safety"), field("safety")],
   ].filter(([, v]) => v);
   return (
     <div className="item-result">
@@ -50,13 +65,13 @@ function ItemResult({ item, listenLanguage, onLanguage }) {
         <div>
           <div className="result-title">{item.product_name || t("items.farmItem")}</div>
           <div className="small">
-            <span className="tag capitalize">{item.category}</span>{" "}
+            <span className="tag capitalize">{field("category")}</span>{" "}
             {item.toxicity_colour && (
               <span className={`tag tox ${TOX_CLASS[item.toxicity_colour]}`}>
-                ◆ {item.toxicity_colour} {t("items.label")} · {item.toxicity_meaning}
+                ◆ {item.toxicity_colour} {t("items.label")} · {field("toxicity_meaning")}
               </span>
             )}{" "}
-            <span className="muted">{t("disease.confidence")}: {item.confidence}</span>
+            <span className="muted">{t("disease.confidence")}: {field("confidence")}</span>
           </div>
         </div>
       </div>
@@ -96,6 +111,12 @@ function ItemResult({ item, listenLanguage, onLanguage }) {
           </>
         )}
       </div>
+      <RelatedVideos
+        question={`How to use ${[item.active_ingredient || item.product_name, item.category].filter(Boolean).join(" ")} in farming safely`}
+        languageCode={lang}
+        intent="item"
+        autoLoad
+      />
       <p className="muted small">
         <ShieldAlert size={14} /> {t("items.disclaimer")}
       </p>

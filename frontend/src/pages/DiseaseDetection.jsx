@@ -4,6 +4,7 @@ import { AlertTriangle, Camera, CheckCircle2, ImagePlus, Leaf, MessageSquare, Pl
 import { errorMessage } from "../api/client";
 import { disease } from "../api/endpoints";
 import CameraCapture from "../components/CameraCapture";
+import RelatedVideos from "../components/RelatedVideos";
 import ListenLanguage, { useTranslatedText } from "../components/ListenLanguage";
 import SpeechQueue from "../components/SpeechQueue";
 import { AuthImage, Card, ConfidenceBar, EmptyState, PageHeader, Spinner } from "../components/ui";
@@ -199,6 +200,15 @@ function Result({ result, languageCode, onLanguage }) {
           </div>
           <SecondOpinion predictionId={result.id} languageCode={languageCode} listenLanguage={languageCode} />
         </>
+      )}
+
+      {d && !result.is_uncertain && !d.is_healthy && (
+        <RelatedVideos
+          question={`How to control ${d.disease_name} in ${d.crop}`}
+          languageCode={languageCode}
+          intent="pest_disease"
+          autoLoad
+        />
       )}
 
       <details className="top-k">
