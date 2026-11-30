@@ -11,6 +11,8 @@ import { useI18n } from "../i18n";
 import AdvisoryList from "../components/AdvisoryList";
 
 const time = (iso) => new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+// "Anemadagu, Karnataka (IN)" so the farmer can see which place was picked
+const placeName = (r) => `${r.name}${r.state ? `, ${r.state}` : ""}${r.country ? ` (${r.country})` : ""}`;
 const day = (iso) => new Date(iso).toLocaleDateString([], { weekday: "short", day: "numeric" });
 
 export default function Weather() {
@@ -61,7 +63,15 @@ export default function Weather() {
     if (query.trim().length < 2) return;
     setSearching(true);
     try {
-      setResults(await weather.geocode(query.trim()));
+      const found = await weather.geocode(query.trim());
+      // Show the weather for the best match straight away; other matches stay listed to pick from.
+      if (found.length > 0) {
+        const r = found[0];
+        setCoords({ lat: r.latitude, lon: r.longitude, name: placeName(r), source: "search" });
+      } else {
+        setError(t("weather.noPlace"));
+      }
+      setResults(found.length > 1 ? found.slice(1) : []);
     } catch (err) {
       setError(errorMessage(err));
     } finally {
@@ -109,7 +119,7 @@ export default function Weather() {
                 <button
                   className="link-btn"
                   onClick={() => {
-                    setCoords({ lat: r.latitude, lon: r.longitude, name: r.name, source: "search" });
+                    setCoords({ lat: r.latitude, lon: r.longitude, name: placeName(r), source: "search" });
                     setResults([]);
                   }}
                 >
@@ -134,7 +144,10 @@ export default function Weather() {
       {data && (
         <>
           <div className="grid-2 mt">
-            <Card title={(coords.source === "current" ? data.current.location_name : coords.name) || data.current.location_name || t("weather.current")} icon={CloudSun}>
+            <Card title={(coords.source === "current" ? t("weather.current") : coords.name) || data.current.location_name || t("weather.current")} icon={CloudSun}>
+              {coords.source === "current" && data.current.location_name && (
+                <p className="muted small"><MapPin size={12} /> {data.current.location_name}</p>
+              )}
               <div className="weather-now big">
                 <div className="weather-temp">{Math.round(data.current.temperature_c)}°C</div>
                 <div className="capitalize">{data.current.description}</div>

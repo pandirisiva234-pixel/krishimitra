@@ -198,6 +198,7 @@ export default {
 
   "weather.subtitle": "सध्याची स्थिती, 5 दिवसांचा अंदाज आणि शेती सल्ला.",
   "weather.loading": "हवामान आणत आहे…",
+  "weather.noPlace": "ठिकाण सापडले नाही. स्पेलिंग तपासा किंवा जवळचे गाव शोधा.",
   "weather.finding": "तुमचे ठिकाण शोधत आहे…",
   "weather.searchPlaceholder": "गाव, शहर किंवा नगर शोधा",
   "weather.savedLocation": "सेव्ह केलेले शेताचे ठिकाण",

@@ -198,6 +198,7 @@ export default {
 
   "weather.subtitle": "ప్రస్తుత పరిస్థితులు, 5 రోజుల అంచనా మరియు వ్యవసాయ సలహా.",
   "weather.loading": "వాతావరణం తెస్తోంది…",
+  "weather.noPlace": "ఈ ప్రదేశం కనబడలేదు. స్పెల్లింగ్ చూడండి లేదా దగ్గరలోని పట్టణం పేరు వెతకండి.",
   "weather.finding": "మీ స్థానాన్ని కనుగొంటోంది…",
   "weather.searchPlaceholder": "గ్రామం, పట్టణం లేదా నగరం వెతకండి",
   "weather.savedLocation": "సేవ్ చేసిన పొలం స్థానం",

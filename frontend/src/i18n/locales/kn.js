@@ -198,6 +198,7 @@ export default {
 
   "weather.subtitle": "ಈಗಿನ ಸ್ಥಿತಿ, 5 ದಿನಗಳ ಮುನ್ಸೂಚನೆ ಮತ್ತು ಕೃಷಿ ಸಲಹೆ.",
   "weather.loading": "ಹವಾಮಾನ ತರಲಾಗುತ್ತಿದೆ…",
+  "weather.noPlace": "ಈ ಸ್ಥಳ ಸಿಗಲಿಲ್ಲ. ಕಾಗುಣಿತ ಪರಿಶೀಲಿಸಿ ಅಥವಾ ಹತ್ತಿರದ ಪಟ್ಟಣದ ಹೆಸರು ಹುಡುಕಿ.",
   "weather.finding": "ನಿಮ್ಮ ಸ್ಥಳ ಹುಡುಕಲಾಗುತ್ತಿದೆ…",
   "weather.searchPlaceholder": "ಹಳ್ಳಿ, ಪಟ್ಟಣ ಅಥವಾ ನಗರ ಹುಡುಕಿ",
   "weather.savedLocation": "ಉಳಿಸಿದ ಹೊಲದ ಸ್ಥಳ",

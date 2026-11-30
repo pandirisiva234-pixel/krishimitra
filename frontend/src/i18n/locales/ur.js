@@ -198,6 +198,7 @@ export default {
 
   "weather.subtitle": "موجودہ حالات، 5 دن کی پیش گوئی اور کھیتی کا مشورہ۔",
   "weather.loading": "موسم لایا جا رہا ہے…",
+  "weather.noPlace": "جگہ نہیں ملی۔ ہجے چیک کریں یا قریبی قصبہ تلاش کریں۔",
   "weather.finding": "آپ کا مقام تلاش ہو رہا ہے…",
   "weather.searchPlaceholder": "گاؤں، قصبہ یا شہر تلاش کریں",
   "weather.savedLocation": "محفوظ کھیت کا مقام",

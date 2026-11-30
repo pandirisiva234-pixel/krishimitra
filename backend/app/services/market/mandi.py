@@ -146,7 +146,7 @@ async def extract_query(llm, question_english: str, original: str | None, profil
 
 
 class MandiClient:
-    def __init__(self, api_key: str | None, timeout: float = 15.0, cache_minutes: int = 60):
+    def __init__(self, api_key: str | None, timeout: float = 30.0, cache_minutes: int = 60):
         self.api_key = api_key
         self.timeout = timeout
         self.cache_seconds = cache_minutes * 60
@@ -164,10 +164,7 @@ class MandiClient:
         for style in styles:
             key = "filters[" + style.format(f=field_name, F=field_name.capitalize()) + "]"
             params = {"api-key": self.api_key, "format": "json", "limit": limit, "offset": 0, key: value}
-            try:
-                resp = await client.get(RESOURCE_URL, params=params)
-            except httpx.HTTPError as exc:
-                raise ExternalServiceError("Could not reach data.gov.in for market prices") from exc
+            resp = await self._get_with_retry(client, params)
             if resp.status_code in (401, 403):
                 raise ExternalServiceError("data.gov.in rejected the API key (check DATAGOV_API_KEY)")
             if resp.status_code >= 400:
@@ -177,6 +174,22 @@ class MandiClient:
                 self._filter_style = style
                 return records
         return []
+
+    async def _get_with_retry(self, client: httpx.AsyncClient, params: dict, attempts: int = 3) -> httpx.Response:
+        """data.gov.in is often slow or briefly down (timeouts, 502/503). Try a few times before giving up."""
+        last_exc: Exception | None = None
+        for attempt in range(attempts):
+            try:
+                resp = await client.get(RESOURCE_URL, params=params)
+                if resp.status_code < 500 or attempt == attempts - 1:
+                    return resp
+                logger.warning("data.gov.in returned %s, retrying", resp.status_code)
+            except httpx.HTTPError as exc:
+                last_exc = exc
+                logger.warning("data.gov.in request failed (%s), retrying", type(exc).__name__)
+            if attempt < attempts - 1:
+                await asyncio.sleep(1.5 * (attempt + 1))
+        raise ExternalServiceError("Could not reach data.gov.in for market prices") from last_exc
 
     async def _cached(self, field_name: str, values: list[str]) -> list[dict]:
         key = (field_name, tuple(v.lower() for v in values))

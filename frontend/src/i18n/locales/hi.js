@@ -198,6 +198,7 @@ export default {
 
   "weather.subtitle": "मौजूदा हालात, 5 दिन का पूर्वानुमान और खेती की सलाह।",
   "weather.loading": "मौसम ला रहे हैं…",
+  "weather.noPlace": "जगह नहीं मिली। वर्तनी जाँचें या पास के कस्बे का नाम खोजें।",
   "weather.finding": "आपकी जगह ढूँढ रहे हैं…",
   "weather.searchPlaceholder": "गाँव, कस्बा या शहर खोजें",
   "weather.savedLocation": "सेव की गई खेत की जगह",

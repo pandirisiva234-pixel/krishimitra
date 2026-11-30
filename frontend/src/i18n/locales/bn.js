@@ -198,6 +198,7 @@ export default {
 
   "weather.subtitle": "বর্তমান অবস্থা, 5 দিনের পূর্বাভাস ও চাষের পরামর্শ।",
   "weather.loading": "আবহাওয়া আনা হচ্ছে…",
+  "weather.noPlace": "জায়গাটি পাওয়া যায়নি। বানান দেখুন বা কাছের শহরের নাম খুঁজুন।",
   "weather.finding": "আপনার অবস্থান খোঁজা হচ্ছে…",
   "weather.searchPlaceholder": "গ্রাম, শহর বা নগর খুঁজুন",
   "weather.savedLocation": "সেভ করা খামারের অবস্থান",

@@ -198,6 +198,7 @@ export default {
 
   "weather.subtitle": "હાલની સ્થિતિ, 5 દિવસની આગાહી અને ખેતી સલાહ.",
   "weather.loading": "હવામાન લાવી રહ્યા છીએ…",
+  "weather.noPlace": "સ્થળ મળ્યું નહીં. જોડણી તપાસો અથવા નજીકનું શહેર શોધો.",
   "weather.finding": "તમારું સ્થાન શોધી રહ્યા છીએ…",
   "weather.searchPlaceholder": "ગામ, નગર કે શહેર શોધો",
   "weather.savedLocation": "સેવ કરેલું ખેતરનું સ્થાન",

@@ -208,6 +208,7 @@ export default {
   // weather
   "weather.subtitle": "Live conditions, 5-day forecast and farm advice.",
   "weather.loading": "Fetching weather…",
+  "weather.noPlace": "Place not found. Check the spelling or try the nearest town.",
   "weather.finding": "Finding your location…",
   "weather.searchPlaceholder": "Search a village, town or city",
   "weather.savedLocation": "Saved farm location",
