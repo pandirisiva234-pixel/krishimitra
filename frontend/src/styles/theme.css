@@ -708,3 +708,41 @@ html[data-theme="dark"] .ui-lang select option { color: #1d2a20; }
 .demo-video p { margin: 0.5rem 0 0; }
 .demo-video-btn { display: inline-flex; align-items: center; gap: 0.35rem; margin: 0 auto 0.9rem; font-weight: 600; }
 .hero-actions .btn svg { flex: none; }
+
+/* ---------- Farm photo banner ---------- */
+.scene-art { display: block; width: 100%; margin: 0; height: 150px; flex-shrink: 0; object-fit: cover; object-position: center 78%; }
+.welcome > :not(.welcome-art) { position: relative; z-index: 1; }
+.welcome-art { position: absolute; right: 0; bottom: 0; height: 100%; width: 62%; object-fit: cover; object-position: right bottom; opacity: 0.7; pointer-events: none; mask-image: linear-gradient(to right, transparent, #000 55%); -webkit-mask-image: linear-gradient(to right, transparent, #000 55%); }
+html[data-theme="dark"] .scene-art { opacity: 0.55; }
+@media (max-width: 720px) { .scene-art { height: 110px; } .welcome-art { width: 100%; opacity: 0.25; } }
+
+
+/* Taller welcome banner: photo/drawing fades in from the right (like the KrishiConnect banner) */
+.welcome { min-height: 210px; }
+.welcome-art { width: 68%; opacity: 1; mask-image: linear-gradient(to right, transparent 0%, #000 48%); -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 48%); }
+.welcome::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(90deg, rgba(14, 46, 24, 0.55) 0%, rgba(14, 46, 24, 0) 60%); }
+.welcome > :not(.welcome-art) { z-index: 2; }
+.welcome .btn { backdrop-filter: blur(4px); }
+@media (max-width: 720px) { .welcome-art { width: 100%; opacity: 0.45; } }
+
+/* Real photo (public/art/farm-photo.jpg). The image hides itself if the file is missing. */
+.scene-art { object-fit: cover; object-position: center 40%; }
+.welcome-art { object-fit: cover; object-position: right center; }
+
+/* ---------- Install as an app (PWA) ---------- */
+.install-btn { display: inline-flex; align-items: center; gap: 0.35rem; background: var(--green-700); color: #fff; border: 0; font-weight: 600; margin-right: 0.5rem; }
+.install-btn:hover { filter: brightness(1.08); }
+@media (max-width: 720px) { .install-btn { padding: 0.3rem 0.55rem; font-size: 0.8rem; } }
+/* phones with a notch: keep the top bar and content inside the safe area when installed */
+.topbar { padding-top: env(safe-area-inset-top, 0); }
+.content { padding-bottom: calc(3rem + env(safe-area-inset-bottom, 0)); }
+
+/* Kisan Call Centre helpline box */
+.helpline { display: flex; align-items: center; gap: 0.7rem; margin-top: 0.8rem; padding: 0.6rem 0.8rem;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--green-50, var(--surface-2)); color: var(--ink); }
+.helpline-icon { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--green-700); color: #fff; }
+.helpline-text { flex: 1; display: flex; flex-direction: column; gap: 0.1rem; line-height: 1.35; }
+.helpline-number { font-weight: 700; letter-spacing: 0.02em; white-space: nowrap; }
+.helpline-call { flex: none; display: inline-flex; align-items: center; gap: 0.3rem; text-decoration: none; }
+@media (max-width: 560px) { .helpline { flex-wrap: wrap; } .helpline-call { margin-left: auto; } }

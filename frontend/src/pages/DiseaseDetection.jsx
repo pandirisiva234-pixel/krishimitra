@@ -4,6 +4,7 @@ import { AlertTriangle, Camera, CheckCircle2, ImagePlus, Leaf, MessageSquare, Pl
 import { errorMessage } from "../api/client";
 import { disease } from "../api/endpoints";
 import CameraCapture from "../components/CameraCapture";
+import HelpLine from "../components/HelpLine";
 import RelatedVideos from "../components/RelatedVideos";
 import ListenLanguage, { useTranslatedText } from "../components/ListenLanguage";
 import SpeechQueue from "../components/SpeechQueue";
@@ -210,6 +211,8 @@ function Result({ result, languageCode, onLanguage }) {
           autoLoad
         />
       )}
+
+      <HelpLine />
 
       <details className="top-k">
         <summary>{t("disease.other")}</summary>

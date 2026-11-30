@@ -31,6 +31,12 @@ describe("ItemResult", () => {
     expect(await screen.findByText("[te] Seed")).toBeInTheDocument();
   });
 
+  it("shows the Kisan Call Centre helpline with a call link", () => {
+    render(<ItemResult item={ITEM} listenLanguage="en" onLanguage={() => {}} />);
+    expect(screen.getByText("1800-180-1551")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /call/i })).toHaveAttribute("href", "tel:18001801551");
+  });
+
   it("keeps English when the farmer's language is English", async () => {
     render(<ItemResult item={{ ...ITEM, language_code: "en", summary: ITEM.summary_english }} listenLanguage="en" onLanguage={() => {}} />);
     expect(screen.getByText("Sow the seeds in a nursery bed.")).toBeInTheDocument();

@@ -386,4 +386,11 @@ export default {
   "demo.note": "The answers in this video are samples. In the app you get real answers.",
   "demo.download": "Download the video",
   "demo.backToGuide": "Back to guide",
+  "pwa.install": "Install app",
+  "pwa.installHint": "Add KrishiMitra to your home screen",
+  "help.title": "Need more help?",
+  "help.kcc": "Call the Kisan Call Centre (free)",
+  "help.hours": "6 AM – 10 PM, every day, in your language",
+  "help.kvk": "or visit your nearest Krishi Vigyan Kendra (KVK)",
+  "help.call": "Call",
 };

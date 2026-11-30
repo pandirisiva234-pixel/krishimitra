@@ -5,6 +5,7 @@ import { AlertCircle, Languages, Mic, Plus, Send, Square, ThumbsDown, ThumbsUp, 
 import { errorMessage } from "../api/client";
 import { assistant, conversations } from "../api/endpoints";
 import LanguageSelect from "../components/LanguageSelect";
+import HelpLine from "../components/HelpLine";
 import RelatedVideos from "../components/RelatedVideos";
 import SourceList from "../components/SourceList";
 import SpeechQueue from "../components/SpeechQueue";
@@ -91,6 +92,7 @@ function Message({ m, onFeedback, conversationLanguage }) {
           intent={m.intent}
           autoLoad={!!m.fresh}
         />
+        {m.answer && m.intent !== "greeting" && <HelpLine compact />}
         {m.response_id && (
           <div className="feedback">
             {m.feedback ? (

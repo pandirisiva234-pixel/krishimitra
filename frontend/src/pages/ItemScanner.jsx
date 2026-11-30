@@ -5,6 +5,7 @@ import { AlertTriangle, Camera, FlaskConical, ImagePlus, Languages, PackageSearc
 import { errorMessage } from "../api/client";
 import { items } from "../api/endpoints";
 import CameraCapture from "../components/CameraCapture";
+import HelpLine from "../components/HelpLine";
 import RelatedVideos from "../components/RelatedVideos";
 import ListenLanguage, { useTranslatedText } from "../components/ListenLanguage";
 import SpeechQueue from "../components/SpeechQueue";
@@ -117,6 +118,7 @@ export function ItemResult({ item, listenLanguage, onLanguage }) {
         intent="item"
         autoLoad
       />
+      <HelpLine />
       <p className="muted small">
         <ShieldAlert size={14} /> {t("items.disclaimer")}
       </p>
