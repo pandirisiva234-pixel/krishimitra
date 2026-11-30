@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { getCurrentLocation } from "../utils/location";
 import { useSearchParams } from "react-router-dom";
-import { AlertCircle, Languages, Mic, Plus, Send, Square, ThumbsDown, ThumbsUp, Volume2 } from "lucide-react";
+import { AlertCircle, Mic, Plus, Send, Square, ThumbsDown, ThumbsUp, Volume2 } from "lucide-react";
 import { errorMessage } from "../api/client";
 import { assistant, conversations } from "../api/endpoints";
 import LanguageSelect from "../components/LanguageSelect";
 import HelpLine from "../components/HelpLine";
+import ListenLanguage, { useTranslatedText } from "../components/ListenLanguage";
 import RelatedVideos from "../components/RelatedVideos";
 import SourceList from "../components/SourceList";
 import SpeechQueue from "../components/SpeechQueue";
@@ -52,16 +53,26 @@ export function warnLabel(m) {
   return "warn.notFromKb";
 }
 
-function Message({ m, onFeedback, conversationLanguage }) {
+export function Message({ m, onFeedback, conversationLanguage }) {
   const { t } = useI18n();
-  const [showEnglish, setShowEnglish] = useState(false);
+  // The farmer can switch any answer to another language after it arrives; text and voice follow.
+  const answerLanguage = m.language_code || conversationLanguage || "en";
+  const [viewLanguage, setViewLanguage] = useState(answerLanguage);
+  const canSwitch = !!(m.answer && m.answer_english);
+  const translated = useTranslatedText(canSwitch ? m.answer_english : "", viewLanguage, { [answerLanguage]: m.answer });
+  const switched = canSwitch && viewLanguage !== answerLanguage;
+  const shownText = switched ? translated.text || m.answer_english : m.answer;
   return (
     <div className="exchange">
       <div className="bubble bubble-user" dir="auto">
         {m.input_mode === "voice" && <Mic size={14} aria-label={t("assistant.spoken")} />} {m.question}
       </div>
       <div className={`bubble bubble-bot ${m.grounded === false ? "bubble-warn" : ""}`}>
-        <p className="answer-text" dir="auto">{showEnglish ? m.answer_english : m.answer}</p>
+        {switched && translated.loading ? (
+          <Spinner label={t("common.translating")} size={16} />
+        ) : (
+          <p className="answer-text" dir="auto">{shownText}</p>
+        )}
         <div className="answer-meta">
           {m.intent && <span className="tag">{t(`intent.${m.intent}`)}</span>}
           {m.grounded === false && m.intent !== "greeting" && warnLabel(m) && (
@@ -69,18 +80,16 @@ function Message({ m, onFeedback, conversationLanguage }) {
               <AlertCircle size={12} /> {t(warnLabel(m))}
             </span>
           )}
-          {m.answer_english && m.answer_english !== m.answer && (
-            <button className="link-btn" onClick={() => setShowEnglish(!showEnglish)}>
-              <Languages size={14} /> {showEnglish ? t("common.showMine") : t("common.showEnglish")}
-            </button>
+          {canSwitch && (
+            <ListenLanguage value={viewLanguage} onChange={setViewLanguage} id={`answer-lang-${m.query_id}`} />
           )}
         </div>
         {m.answer && (
           <SpeechQueue
-            id={`answer-${m.response_id ?? m.query_id}`}
-            chunks={splitForSpeech(m.answer)}
-            languageCode={m.language_code || conversationLanguage}
-            autoPlay={m.fresh && m.auto_speak}
+            id={`answer-${m.response_id ?? m.query_id}-${viewLanguage}`}
+            chunks={splitForSpeech(shownText)}
+            languageCode={switched ? viewLanguage : answerLanguage}
+            autoPlay={m.fresh && m.auto_speak && !switched}
             label={m.question?.slice(0, 40)}
           />
         )}
