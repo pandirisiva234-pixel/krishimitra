@@ -738,11 +738,24 @@ html[data-theme="dark"] .scene-art { opacity: 0.55; }
 .content { padding-bottom: calc(3rem + env(safe-area-inset-bottom, 0)); }
 
 /* Kisan Call Centre helpline box */
-.helpline { display: flex; align-items: center; gap: 0.7rem; margin-top: 0.8rem; padding: 0.6rem 0.8rem;
+.helpline { display: flex; flex-direction: column; align-items: stretch; gap: 0.5rem; margin-top: 0.8rem; padding: 0.6rem 0.8rem;
   border: 1px solid var(--line); border-radius: 12px; background: var(--green-50, var(--surface-2)); color: var(--ink); }
 .helpline-icon { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center;
   background: var(--green-700); color: #fff; }
 .helpline-text { flex: 1; display: flex; flex-direction: column; gap: 0.1rem; line-height: 1.35; }
 .helpline-number { font-weight: 700; letter-spacing: 0.02em; white-space: nowrap; }
 .helpline-call { flex: none; display: inline-flex; align-items: center; gap: 0.3rem; text-decoration: none; }
-@media (max-width: 560px) { .helpline { flex-wrap: wrap; } .helpline-call { margin-left: auto; } }
+.helpline-main { display: flex; align-items: center; gap: 0.7rem; }
+.helpline-find { align-self: flex-start; display: inline-flex; align-items: center; gap: 0.3rem; }
+.helpline-centres ul { list-style: none; margin: 0 0 0.4rem; padding: 0; display: flex; flex-direction: column; gap: 0.4rem; }
+.helpline-centres li { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem;
+  padding: 0.45rem 0.6rem; border-radius: 8px; background: var(--surface, #fff); border: 1px solid var(--line); }
+.helpline-centres li > div { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; }
+.helpline-centres li .btn { flex: none; display: inline-flex; align-items: center; gap: 0.3rem; text-decoration: none; }
+.helpline-phone { display: inline-flex; align-items: center; gap: 0.25rem; }
+.helpline-centres .link-btn { display: inline-flex; align-items: center; gap: 0.25rem; }
+@media (max-width: 560px) { .helpline-main { flex-wrap: wrap; } .helpline-call { margin-left: auto; }
+  .helpline-centres li { flex-direction: column; align-items: flex-start; } }
+/* Disease page: answers to a typed / spoken description of the problem */
+.describe-answers { min-height: 0; max-height: none; padding: 0.75rem 0 0; }
+.describe-answers:empty { display: none; }

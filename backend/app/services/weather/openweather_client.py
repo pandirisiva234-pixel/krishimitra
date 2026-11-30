@@ -1,11 +1,19 @@
 """OpenWeather client (free endpoints only: current weather, 5-day/3-hour forecast, geocoding)."""
-from datetime import datetime, timezone
+import logging
+from datetime import datetime, timedelta, timezone
 
 import httpx
 
 from app.core.exceptions import ExternalServiceError, NotFoundError, ServiceNotConfiguredError
 
 BASE = "https://api.openweathermap.org"
+OPEN_METEO = "https://api.open-meteo.com/v1/forecast"
+# Some OpenWeather stations (e.g. the one at Bengaluru airport) report only now and then. If the
+# reading is older than this, the temperature, humidity and wind are refreshed from Open-Meteo
+# (free, no key, updated every 15 minutes).
+STALE_AFTER = timedelta(minutes=30)
+
+logger = logging.getLogger(__name__)
 
 
 def _ts(value: int | None) -> datetime | None:
@@ -41,7 +49,23 @@ class OpenWeatherClient:
 
     async def current(self, lat: float, lon: float) -> dict:
         data = await self._get("/data/2.5/weather", {"lat": lat, "lon": lon, "units": "metric"})
-        return parse_current(data)
+        current = parse_current(data)
+        observed = datetime.fromisoformat(current["observed_at"])
+        if datetime.now(timezone.utc) - observed > STALE_AFTER:
+            current = await self._refresh_from_open_meteo(current, lat, lon)
+        return current
+
+    async def _refresh_from_open_meteo(self, current: dict, lat: float, lon: float) -> dict:
+        params = {"latitude": lat, "longitude": lon, "timezone": "UTC", "wind_speed_unit": "ms",
+                  "current": "temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,precipitation"}
+        try:
+            async with httpx.AsyncClient(timeout=self.timeout) as client:
+                resp = await client.get(OPEN_METEO, params=params)
+            resp.raise_for_status()
+            return merge_open_meteo(current, resp.json())
+        except Exception:  # noqa: BLE001  - keep the OpenWeather reading if Open-Meteo is unavailable
+            logger.warning("Open-Meteo refresh failed; showing the older OpenWeather reading", exc_info=True)
+            return current
 
     async def forecast(self, lat: float, lon: float) -> dict:
         data = await self._get("/data/2.5/forecast", {"lat": lat, "lon": lon, "units": "metric"})
@@ -54,6 +78,25 @@ class OpenWeatherClient:
              "latitude": d["lat"], "longitude": d["lon"]}
             for d in data
         ]
+
+
+def merge_open_meteo(current: dict, data: dict) -> dict:
+    """Replace the fast-changing values of a stale OpenWeather reading with Open-Meteo's current values."""
+    now = data.get("current") or {}
+    if now.get("temperature_2m") is None or not now.get("time"):
+        return current
+    observed = datetime.fromisoformat(now["time"]).replace(tzinfo=timezone.utc)
+    merged = {**current, "temperature_c": now["temperature_2m"], "observed_at": observed.isoformat(),
+              "source": "open-meteo"}
+    if now.get("apparent_temperature") is not None:
+        merged["feels_like_c"] = now["apparent_temperature"]
+    if now.get("relative_humidity_2m") is not None:
+        merged["humidity_pct"] = int(now["relative_humidity_2m"])
+    if now.get("wind_speed_10m") is not None:
+        merged["wind_speed_ms"] = float(now["wind_speed_10m"])
+    if now.get("precipitation") is not None:
+        merged["rain_1h_mm"] = now["precipitation"]
+    return merged
 
 
 def parse_current(data: dict) -> dict:

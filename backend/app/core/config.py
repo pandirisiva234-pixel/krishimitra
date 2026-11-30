@@ -65,9 +65,15 @@ class Settings(BaseSettings):
     LLM_REFINE_TIMEOUT_S: float = 10.0
     LLM_TRANSLATE_TIMEOUT_S: float = 15.0
     LLM_TRANSLATE_LANGUAGES: list[str] = ["te", "hi", "kn", "ta", "ml", "mr", "bn", "gu", "ur"]
+    # Speed: ask Gemini for the English answer AND its translation in one call, which removes the
+    # separate answer-translation step. If the translated part is missing or looks wrong, the normal
+    # translation step runs instead, so answers never get worse.
+    LLM_ONE_CALL_LOCAL_ANSWER: bool = True
     GEMINI_THINKING_LEVEL: str | None = "minimal"
     OPENWEATHER_API_KEY: str | None = None
     WEATHER_CACHE_MINUTES: int = 30
+    # Current conditions change fast (morning warm-up), so they are cached for a shorter time
+    CURRENT_WEATHER_CACHE_MINUTES: int = 10
 
     # ---- Related videos (YouTube Data API v3, free key from console.cloud.google.com) ----
     # Empty = the "Related videos" section is simply hidden.

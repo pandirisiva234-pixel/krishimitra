@@ -4,6 +4,7 @@ import { AlertTriangle, Camera, CheckCircle2, ImagePlus, Leaf, MessageSquare, Pl
 import { errorMessage } from "../api/client";
 import { disease } from "../api/endpoints";
 import CameraCapture from "../components/CameraCapture";
+import DescribeProblem from "../components/DescribeProblem";
 import HelpLine from "../components/HelpLine";
 import RelatedVideos from "../components/RelatedVideos";
 import ListenLanguage, { useTranslatedText } from "../components/ListenLanguage";
@@ -359,6 +360,8 @@ export default function DiseaseDetection() {
           )}
         </Card>
       </div>
+
+      <DescribeProblem />
 
       <Card title={t("disease.previous")} className="mt">
         {history.length ? (

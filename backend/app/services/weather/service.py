@@ -13,12 +13,14 @@ def _round(v: float) -> float:
 
 
 class WeatherService:
-    def __init__(self, client, cache_minutes: int):
+    def __init__(self, client, cache_minutes: int, current_cache_minutes: int | None = None):
         self.client = client
         self.cache_minutes = cache_minutes
+        self.current_cache_minutes = current_cache_minutes if current_cache_minutes is not None else cache_minutes
 
     def _cached(self, db: Session, kind: str, lat: float, lon: float) -> dict | None:
-        since = datetime.now(timezone.utc) - timedelta(minutes=self.cache_minutes)
+        minutes = self.current_cache_minutes if kind == "current" else self.cache_minutes
+        since = datetime.now(timezone.utc) - timedelta(minutes=minutes)
         row = db.scalars(
             select(WeatherData)
             .where(WeatherData.kind == kind, WeatherData.latitude == lat, WeatherData.longitude == lon,

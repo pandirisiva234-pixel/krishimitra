@@ -13,7 +13,7 @@ from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from starlette.concurrency import run_in_threadpool
 
-from app.api.routes import admin, assistant, auth, conversations, dashboard, disease, items, knowledge, meta, weather
+from app.api.routes import admin, assistant, auth, conversations, dashboard, disease, help, items, knowledge, meta, weather
 from app.core.config import get_settings
 from app.core.exceptions import register_exception_handlers
 from app.core.logging import RequestContextMiddleware, setup_logging
@@ -69,6 +69,7 @@ for module_router in (
     disease.router,
     items.router,
     weather.router,
+    help.router,
     knowledge.router,
     conversations.router,
     dashboard.router,

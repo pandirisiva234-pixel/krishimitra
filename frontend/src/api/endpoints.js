@@ -101,3 +101,7 @@ export const admin = {
   updateUser: (id, body) => data(api.patch(`/api/admin/users/${id}`, body)),
   system: () => data(api.get("/api/admin/system")),
 };
+
+export const help = {
+  nearby: (params) => data(api.get("/api/help/nearby", { params, timeout: 70000 })),
+};

@@ -17,6 +17,7 @@ from app.services.speech.whisper_stt import SpeechToText
 from app.services.translation.indictrans_translator import FallbackTranslator, IndicTransTranslator
 from app.services.translation.nllb_translator import Translator
 from app.services.tts.edge_tts_service import TextToSpeech
+from app.services.help_centres import HelpCentreFinder
 from app.services.market.mandi import MandiClient
 from app.services.videos.youtube_client import YouTubeClient
 from app.services.weather.openweather_client import OpenWeatherClient
@@ -59,10 +60,12 @@ class ServiceContainer:
         self.llm = GeminiClient(s.GEMINI_API_KEY, s.GEMINI_MODEL, s.GEMINI_MAX_OUTPUT_TOKENS, s.GEMINI_THINKING_LEVEL)
         self.tts = TextToSpeech(s.tts_dir)
         self.disease = DiseasePredictor(s.disease_model_path, s.disease_labels_path)
-        self.weather = WeatherService(OpenWeatherClient(s.OPENWEATHER_API_KEY), s.WEATHER_CACHE_MINUTES)
+        self.weather = WeatherService(OpenWeatherClient(s.OPENWEATHER_API_KEY), s.WEATHER_CACHE_MINUTES,
+                                      current_cache_minutes=getattr(s, "CURRENT_WEATHER_CACHE_MINUTES", 10))
         self.videos = YouTubeClient(s.YOUTUBE_API_KEY, cache_minutes=s.VIDEO_CACHE_MINUTES,
                                     max_results=s.VIDEO_MAX_RESULTS)
         self.mandi = MandiClient(s.DATAGOV_API_KEY, cache_minutes=s.MANDI_CACHE_MINUTES)
+        self.help_centres = HelpCentreFinder()
 
     def models_loaded(self) -> dict[str, bool]:
         return {
