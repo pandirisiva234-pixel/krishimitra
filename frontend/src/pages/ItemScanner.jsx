@@ -20,6 +20,18 @@ const MAX_MB = 5;
 const SPEECH_PREFIX = "item-";
 const TOX_CLASS = { red: "tox-red", yellow: "tox-yellow", blue: "tox-blue", green: "tox-green" };
 
+const CONFIDENCE_WORDS = {
+  te: { high: "ఎక్కువ", medium: "మధ్యస్థం", low: "తక్కువ" },
+  kn: { high: "ಹೆಚ್ಚು", medium: "ಮಧ್ಯಮ", low: "ಕಡಿಮೆ" },
+  hi: { high: "उच्च", medium: "मध्यम", low: "कम" },
+  ta: { high: "அதிகம்", medium: "நடுத்தரம்", low: "குறைவு" },
+  ml: { high: "ഉയർന്നത്", medium: "ഇടത്തരം", low: "കുറവ്" },
+  mr: { high: "जास्त", medium: "मध्यम", low: "कमी" },
+  bn: { high: "বেশি", medium: "মাঝারি", low: "কম" },
+  gu: { high: "ઊંચો", medium: "મધ્યમ", low: "ઓછો" },
+  ur: { high: "زیادہ", medium: "درمیانہ", low: "کم" },
+};
+
 export function ItemResult({ item, listenLanguage, onLanguage }) {
   const { t } = useI18n();
   const [english, setEnglish] = useState(false);
@@ -38,9 +50,13 @@ export function ItemResult({ item, listenLanguage, onLanguage }) {
     safety: useTranslatedText(want ? item.safety || "" : "", lang),
     category: useTranslatedText(want ? item.category || "" : "", lang),
     toxicity_meaning: useTranslatedText(want ? item.toxicity_meaning || "" : "", lang),
-    confidence: useTranslatedText(want ? item.confidence || "" : "", lang),
   };
-  const field = (k) => (want && item[k] && tr[k].text ? tr[k].text : item[k]);
+  // A one-word value sent to the translator can come back as an unrelated chat reply
+  // (e.g. "high" -> a greeting). Reject any translation that is far longer than the original.
+  const sane = (orig, out) => out && out.length <= orig.length * 4 + 25;
+  const field = (k) => (want && item[k] && sane(item[k], tr[k].text) ? tr[k].text : item[k]);
+  // Confidence is always high / medium / low, so use fixed words instead of the translator.
+  const confidenceText = want ? CONFIDENCE_WORDS[lang]?.[String(item.confidence).toLowerCase()] || item.confidence : item.confidence;
   if (!item.is_farm_item) {
     return (
       <div className="result-head uncertain">
@@ -72,7 +88,7 @@ export function ItemResult({ item, listenLanguage, onLanguage }) {
                 ◆ {item.toxicity_colour} {t("items.label")} · {field("toxicity_meaning")}
               </span>
             )}{" "}
-            <span className="muted">{t("disease.confidence")}: {field("confidence")}</span>
+            <span className="muted">{t("disease.confidence")}: {confidenceText}</span>
           </div>
         </div>
       </div>

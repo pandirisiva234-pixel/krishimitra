@@ -31,6 +31,17 @@ describe("ItemResult", () => {
     expect(await screen.findByText("[te] Seed")).toBeInTheDocument();
   });
 
+  it("shows fixed confidence words and ignores chat-like translations of one word", async () => {
+    const { assistant } = await import("../api/endpoints");
+    assistant.translate.mockImplementation((text, lang) =>
+      Promise.resolve({ text: text === "Seed" ? "నమస్కారం, నేను రైతులకు సహాయం చేయడానికి సిద్ధంగా ఉన్నాను. మీకు ఏ సలహా కావాలో అడగండి." : `[${lang}] ${text}` }));
+    render(<ItemResult item={ITEM} listenLanguage="te" onLanguage={() => {}} />);
+    expect(await screen.findByText("[te] Sow the seeds in a nursery bed.")).toBeInTheDocument();
+    expect(screen.getByText(/ఎక్కువ/)).toBeInTheDocument();
+    expect(screen.queryByText(/నమస్కారం/)).not.toBeInTheDocument();
+    assistant.translate.mockImplementation((text, lang) => Promise.resolve({ text: `[${lang}] ${text}` }));
+  });
+
   it("shows the Kisan Call Centre helpline with a call link", () => {
     render(<ItemResult item={ITEM} listenLanguage="en" onLanguage={() => {}} />);
     expect(screen.getByText("1800-180-1551")).toBeInTheDocument();
