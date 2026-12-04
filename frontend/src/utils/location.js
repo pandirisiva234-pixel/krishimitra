@@ -13,15 +13,20 @@ function remembered() {
   }
 }
 
-/** Resolves to { lat, lon } or null (no permission, no GPS, or too slow). Never rejects. */
-export function getCurrentLocation({ fresh = false, timeoutMs = 8000 } = {}) {
+/**
+ * Resolves to { lat, lon, accuracy } or null (no permission, no GPS, or too slow). Never rejects.
+ * accuracy = metres. highAccuracy asks for real GPS on phones (and Wi-Fi positioning on laptops
+ * when Windows location is on); without it a laptop may only guess the city from the internet line.
+ */
+export function getCurrentLocation({ fresh = false, timeoutMs = 8000, highAccuracy = false } = {}) {
   const saved = !fresh && remembered();
-  if (saved) return Promise.resolve({ lat: saved.lat, lon: saved.lon });
+  if (saved) return Promise.resolve({ lat: saved.lat, lon: saved.lon, accuracy: saved.accuracy ?? null });
   if (typeof navigator === "undefined" || !navigator.geolocation) return Promise.resolve(null);
   return new Promise((resolve) => {
     navigator.geolocation.getCurrentPosition(
       (pos) => {
-        const loc = { lat: +pos.coords.latitude.toFixed(4), lon: +pos.coords.longitude.toFixed(4) };
+        const loc = { lat: +pos.coords.latitude.toFixed(4), lon: +pos.coords.longitude.toFixed(4),
+          accuracy: Number.isFinite(pos.coords.accuracy) ? Math.round(pos.coords.accuracy) : null };
         try {
           sessionStorage.setItem(KEY, JSON.stringify({ ...loc, at: Date.now() }));
         } catch {
@@ -30,7 +35,7 @@ export function getCurrentLocation({ fresh = false, timeoutMs = 8000 } = {}) {
         resolve(loc);
       },
       () => resolve(null),
-      { enableHighAccuracy: false, timeout: timeoutMs, maximumAge: MAX_AGE_MS },
+      { enableHighAccuracy: highAccuracy, timeout: timeoutMs, maximumAge: highAccuracy ? 60 * 1000 : MAX_AGE_MS },
     );
   });
 }

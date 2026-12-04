@@ -57,7 +57,8 @@ class ServiceContainer:
             max_distance=s.RAG_MAX_COSINE_DISTANCE,
         )
         self.intent = IntentClassifier(s.intent_model_path, self.embedder)
-        self.llm = GeminiClient(s.GEMINI_API_KEY, s.GEMINI_MODEL, s.GEMINI_MAX_OUTPUT_TOKENS, s.GEMINI_THINKING_LEVEL)
+        self.llm = GeminiClient(s.GEMINI_API_KEY, s.GEMINI_MODEL, s.GEMINI_MAX_OUTPUT_TOKENS, s.GEMINI_THINKING_LEVEL,
+                               fallback_models=[m.strip() for m in getattr(s, "GEMINI_FALLBACK_MODELS", "").split(",")])
         self.tts = TextToSpeech(s.tts_dir)
         self.disease = DiseasePredictor(s.disease_model_path, s.disease_labels_path)
         self.weather = WeatherService(OpenWeatherClient(s.OPENWEATHER_API_KEY), s.WEATHER_CACHE_MINUTES,

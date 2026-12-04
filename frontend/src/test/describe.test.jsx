@@ -16,6 +16,7 @@ vi.mock("../api/endpoints", () => ({
   help: { nearby: vi.fn(() => Promise.resolve({ centres: [{ name: "KVK Hadonahalli", latitude: 13.3, longitude: 77.6,
     distance_km: 12.4, address: null, phone: null, directions_url: "https://www.google.com/maps/dir/?api=1&destination=13.3,77.6" }],
     search_ok: true, maps_search_url: "https://www.google.com/maps/search/x" })) },
+  weather: { geocode: vi.fn(() => Promise.resolve([{ name: "Srikakulam", state: "Andhra Pradesh", latitude: 18.3, longitude: 83.9 }])) },
   meta: { languages: vi.fn(() => Promise.resolve([{ code: "en", name: "English", native_name: "English" }])) },
 }));
 vi.mock("../context/SpeechContext", () => ({ useSpeech: () => ({ isPlaying: () => false, play: vi.fn(), stop: vi.fn(), state: {} }) }));
@@ -33,8 +34,24 @@ describe("Disease page: describe the problem", () => {
     expect(await screen.findByText(/Early blight: remove infected leaves/)).toBeInTheDocument();
     expect(ask).toHaveBeenCalledWith(expect.objectContaining({ text: "brown spots on tomato leaves", input_mode: "text" }));
     fireEvent.click(screen.getByRole("button", { name: /nearest help centre/i }));
+    expect(await screen.findByRole("link", { name: /google maps/i })).toBeInTheDocument();
     expect(await screen.findByText("KVK Hadonahalli")).toBeInTheDocument();
     expect(screen.getByText(/12.4 km away/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /directions/i })).toHaveAttribute("href", expect.stringContaining("destination=13.3,77.6"));
+  });
+});
+
+describe("Nearest help centre: wrong place", () => {
+  it("searches around a typed village when the laptop guessed the wrong city", async () => {
+    const { help } = await import("../api/endpoints");
+    const HelpLine = (await import("../components/HelpLine")).default;
+    render(<HelpLine />);
+    fireEvent.click(screen.getByRole("button", { name: /nearest help centre/i }));
+    fireEvent.change(await screen.findByLabelText(/wrong place/i), { target: { value: "Srikakulam" } });
+    fireEvent.click(screen.getByRole("button", { name: /search/i }));
+    expect(await screen.findByText(/Srikakulam, Andhra Pradesh/)).toBeInTheDocument();
+    await waitFor(() => expect(help.nearby).toHaveBeenLastCalledWith({ lat: 18.3, lon: 83.9 }));
+    const link = await screen.findByRole("link", { name: /directions/i });
+    expect(link).toHaveAttribute("href", expect.stringContaining("origin=18.30000,83.90000"));
   });
 });

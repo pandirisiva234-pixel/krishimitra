@@ -70,6 +70,8 @@ class Settings(BaseSettings):
     # translation step runs instead, so answers never get worse.
     LLM_ONE_CALL_LOCAL_ANSWER: bool = True
     GEMINI_THINKING_LEVEL: str | None = "minimal"
+    # Tried in order when GEMINI_MODEL is overloaded (503 "high demand") or not found; comma-separated
+    GEMINI_FALLBACK_MODELS: str = "gemini-3.5-flash-lite,gemini-3.6-flash"
     OPENWEATHER_API_KEY: str | None = None
     WEATHER_CACHE_MINUTES: int = 30
     # Current conditions change fast (morning warm-up), so they are cached for a shorter time
@@ -142,6 +144,12 @@ class Settings(BaseSettings):
 
     # Load the AI models at startup instead of on first request
     PRELOAD_MODELS: bool = False
+
+    @field_validator("NLLB_CT2_PATH", mode="before")
+    @classmethod
+    def _default_ct2_path(cls, v):
+        # an empty NLLB_CT2_PATH= line in .env must not switch off the fast int8 model
+        return v if v else str(PROJECT_ROOT / "trained_models" / "nllb-200-distilled-600M-ct2")
 
     @field_validator("CORS_ORIGINS", mode="before")
     @classmethod

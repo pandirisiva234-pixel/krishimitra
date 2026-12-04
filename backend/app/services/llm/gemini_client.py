@@ -4,6 +4,8 @@ Notes:
 - The model name comes from GEMINI_MODEL in .env, so it can change without code edits.
 - From Gemini 3.6 Flash onward Google deprecated temperature/top_p/top_k, so they are not sent.
 - Transient errors (429 rate limit, 500/503) are retried with exponential backoff.
+- When a model is overloaded (503 "high demand") the next model in GEMINI_FALLBACK_MODELS is tried at once,
+  so a busy Google model does not leave the farmer without an answer.
 """
 import asyncio
 import logging
@@ -16,10 +18,13 @@ _RETRYABLE = {429, 500, 503}
 
 
 class GeminiClient:
-    def __init__(self, api_key: str | None, model: str, max_output_tokens: int = 600, thinking_level: str | None = None):
+    def __init__(self, api_key: str | None, model: str, max_output_tokens: int = 600, thinking_level: str | None = None,
+                 fallback_models: list[str] | None = None):
         self.api_key = api_key
         self.thinking_level = thinking_level or None
         self.model = model
+        self.fallback_models = [m for m in (fallback_models or []) if m and m != model]
+        self._no_thinking: set[str] = set()  # models that rejected the thinking setting
         self.max_output_tokens = max_output_tokens
         self._client = None
 
@@ -51,9 +56,9 @@ class GeminiClient:
         client = self._get_client()
         contents = [types.Part.from_bytes(data=image[0], mime_type=image[1]), prompt] if image else prompt
 
-        def make_config(with_thinking: bool):
+        def make_config(model: str):
             extra = {}
-            if with_thinking and self.thinking_level:
+            if self.thinking_level and model not in self._no_thinking:
                 extra["thinking_config"] = types.ThinkingConfig(thinking_level=self.thinking_level)
             return types.GenerateContentConfig(
                 system_instruction=system_instruction,
@@ -64,26 +69,38 @@ class GeminiClient:
                 **extra,
             )
 
-        config = make_config(with_thinking=True)
+        models = [self.model, *self.fallback_models]
+        current = 0
         delay = 1.5
-        for attempt in range(1, retries + 1):
+        attempt = 0
+        last_exc: Exception | None = None
+        retries = retries + len(self.fallback_models)  # each fallback model gets its own try
+        while attempt < retries:
+            model = models[current]
             try:
                 response = await client.aio.models.generate_content(
-                    model=self.model, contents=contents, config=config
+                    model=model, contents=contents, config=make_config(model)
                 )
                 text = (response.text or "").strip()
                 if not text:
                     raise ExternalServiceError("Gemini returned an empty answer (it may have been blocked by safety filters)")
+                if current:
+                    logger.info("Answered by fallback model %s", model)
                 return text
             except errors.APIError as exc:
+                last_exc = exc
                 code = getattr(exc, "code", None)
-                if code == 400 and self.thinking_level and "thinking" in str(exc).lower():
-                    # this model does not accept the thinking setting: use its default and continue
-                    logger.warning("Model %s rejected thinking_level=%s; using its default", self.model, self.thinking_level)
-                    self.thinking_level = None
-                    config = make_config(with_thinking=False)
+                if code == 400 and self.thinking_level and model not in self._no_thinking and "thinking" in str(exc).lower():
+                    # this model does not accept the thinking setting: use its default and try again
+                    logger.warning("Model %s rejected thinking_level=%s; using its default", model, self.thinking_level)
+                    self._no_thinking.add(model)
                     continue
-                logger.warning("Gemini error (attempt %s/%s): %s %s", attempt, retries, code, exc)
+                attempt += 1
+                logger.warning("Gemini error on %s (attempt %s/%s): %s %s", model, attempt, retries, code, exc)
+                if code in (500, 503) and current + 1 < len(models):
+                    current += 1  # this model is overloaded: switch to the next one straight away
+                    logger.warning("Switching to fallback model %s", models[current])
+                    continue
                 if code in _RETRYABLE and attempt < retries:
                     await asyncio.sleep(delay)
                     delay *= 2
@@ -91,8 +108,11 @@ class GeminiClient:
                 if code in (401, 403):
                     raise ExternalServiceError("Gemini rejected the API key. Check GEMINI_API_KEY.") from exc
                 if code == 404:
-                    raise ExternalServiceError(f"Gemini model '{self.model}' was not found. Check GEMINI_MODEL.") from exc
+                    if current + 1 < len(models):
+                        current += 1
+                        continue
+                    raise ExternalServiceError(f"Gemini model '{model}' was not found. Check GEMINI_MODEL.") from exc
                 if code == 429:
                     raise ExternalServiceError("Gemini rate limit reached. Please wait a minute and try again.") from exc
                 raise ExternalServiceError("The AI service is unavailable right now. Please try again.") from exc
-        raise ExternalServiceError("The AI service is unavailable right now. Please try again.")
+        raise ExternalServiceError("The AI service is unavailable right now. Please try again.") from last_exc

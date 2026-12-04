@@ -34,7 +34,7 @@ def distance_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
 
 def build_query(lat: float, lon: float, radius_m: int) -> str:
     around = f"around:{radius_m},{lat},{lon}"
-    return (f'[out:json][timeout:25];('
+    return (f'[out:json][timeout:10];('
             f'nwr({around})["name"~"{NAME_PATTERN}",i];'
             f'nwr({around})["office"="government"]["government"="agriculture"];'
             f');out center tags 60;')
@@ -75,21 +75,30 @@ def parse_elements(elements: list[dict], lat: float, lon: float, limit: int = 5)
 
 
 class HelpCentreFinder:
-    def __init__(self, timeout: float = 30.0):
+    def __init__(self, timeout: float = 12.0):
         self.timeout = timeout
         self._cache: dict[tuple[float, float], tuple[float, list[dict]]] = {}
 
     async def _overpass(self, client: httpx.AsyncClient, query: str) -> list[dict]:
-        last: Exception | None = None
-        for url in OVERPASS_URLS:  # the main server is often busy; try the mirror next
-            try:
-                resp = await client.post(url, data={"data": query})
-                if resp.status_code == 200:
-                    return resp.json().get("elements") or []
-                last = RuntimeError(f"Overpass {resp.status_code}")
-            except (httpx.HTTPError, ValueError) as exc:
-                last = exc
-        raise last or RuntimeError("Overpass unavailable")
+        """Ask both Overpass servers at the same time and use whichever answers first (they are often busy)."""
+        async def one(url: str) -> list[dict]:
+            resp = await client.post(url, data={"data": query})
+            if resp.status_code != 200:
+                raise RuntimeError(f"Overpass {resp.status_code}")
+            return resp.json().get("elements") or []
+
+        tasks = [asyncio.create_task(one(u)) for u in OVERPASS_URLS]
+        last: BaseException | None = None
+        try:
+            for fut in asyncio.as_completed(tasks):
+                try:
+                    return await fut
+                except Exception as exc:  # noqa: BLE001  - try the other server's answer
+                    last = exc
+        finally:
+            for t in tasks:
+                t.cancel()
+        raise RuntimeError("Overpass unavailable") from last
 
     async def nearby(self, lat: float, lon: float) -> dict:
         key = (round(lat, 2), round(lon, 2))
@@ -101,11 +110,8 @@ class HelpCentreFinder:
             try:
                 async with httpx.AsyncClient(timeout=self.timeout,
                                              headers={"User-Agent": "KrishiMitra/1.0 (student project)"}) as client:
-                    for radius in (40000, 100000):  # widen the search if nothing is mapped close by
-                        centres = parse_elements(await self._overpass(client, build_query(lat, lon, radius)), lat, lon)
-                        if centres:
-                            break
-                        await asyncio.sleep(0)
+                    # one search, 60 km around the farmer: fast enough to answer in a few seconds
+                    centres = parse_elements(await self._overpass(client, build_query(lat, lon, 60000)), lat, lon)
                 self._cache[key] = (time.monotonic(), centres)
             except Exception:  # noqa: BLE001  - the map link below still helps the farmer
                 logger.warning("Help-centre lookup failed", exc_info=True)

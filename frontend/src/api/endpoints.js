@@ -103,5 +103,5 @@ export const admin = {
 };
 
 export const help = {
-  nearby: (params) => data(api.get("/api/help/nearby", { params, timeout: 70000 })),
+  nearby: (params) => data(api.get("/api/help/nearby", { params, timeout: 15000 })),
 };

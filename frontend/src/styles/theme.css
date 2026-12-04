@@ -754,8 +754,16 @@ html[data-theme="dark"] .scene-art { opacity: 0.55; }
 .helpline-centres li .btn { flex: none; display: inline-flex; align-items: center; gap: 0.3rem; text-decoration: none; }
 .helpline-phone { display: inline-flex; align-items: center; gap: 0.25rem; }
 .helpline-centres .link-btn { display: inline-flex; align-items: center; gap: 0.25rem; }
+.helpline-centres { display: flex; flex-direction: column; gap: 0.45rem; align-items: flex-start; }
+.helpline-centres ul { align-self: stretch; }
+.helpline-maps { display: inline-flex; align-items: center; gap: 0.3rem; text-decoration: none; }
 @media (max-width: 560px) { .helpline-main { flex-wrap: wrap; } .helpline-call { margin-left: auto; }
   .helpline-centres li { flex-direction: column; align-items: flex-start; } }
 /* Disease page: answers to a typed / spoken description of the problem */
 .describe-answers { min-height: 0; max-height: none; padding: 0.75rem 0 0; }
 .describe-answers:empty { display: none; }
+.helpline-place { display: inline-flex; align-items: center; gap: 0.25rem; margin: 0; font-weight: 600; }
+.helpline-place-form { display: flex; flex-direction: column; gap: 0.25rem; align-self: stretch; }
+.helpline-place-row { display: flex; gap: 0.4rem; }
+.helpline-place-input { flex: 1; min-width: 0; padding: 0.35rem 0.6rem; font-size: 0.9rem; }
+.helpline-approx { margin: 0; color: var(--amber-700, #92400e); }
