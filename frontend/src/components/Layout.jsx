@@ -21,10 +21,12 @@ import {
 import { useAuth } from "../context/AuthContext";
 import { SpeechProvider } from "../context/SpeechContext";
 import Logo from "./Logo";
+import AppFooter from "./AppFooter";
 import NowPlaying from "./NowPlaying";
 import ThemeSwitch from "./ThemeSwitch";
 import { useI18n } from "../i18n";
 import UiLanguageSwitch, { FollowProfileLanguage } from "./UiLanguageSwitch";
+import InstallApp from "./InstallApp";
 import UserGuide, { guideSeen, markGuideSeen } from "./UserGuide";
 
 const FARMER_LINKS = [
@@ -123,6 +125,7 @@ export default function Layout() {
           </button>
           <span className="topbar-brand"><Logo size={34} tagline={null} /></span>
           <span className="topbar-spacer" />
+          <InstallApp />
           <button className="icon-btn help-btn" onClick={() => setGuide(true)} aria-label={t("guide.open")} title={t("guide.open")}>
             <HelpCircle size={20} />
           </button>
@@ -141,6 +144,7 @@ export default function Layout() {
         <main className="content">
           <Outlet />
         </main>
+        <AppFooter isAdmin={isAdmin} />
       </div>
       <NowPlaying />
       <FollowProfileLanguage />

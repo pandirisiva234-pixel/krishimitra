@@ -35,7 +35,23 @@ def test_nearby_endpoint(client, farmer):
 def test_nearby_still_gives_map_link_when_overpass_is_down(client, farmer):
     respx.post("https://overpass-api.de/api/interpreter").mock(return_value=httpx.Response(504))
     respx.post("https://overpass.kumi.systems/api/interpreter").mock(side_effect=httpx.ConnectError("down"))
+    respx.get("https://nominatim.openstreetmap.org/search").mock(return_value=httpx.Response(503))
     resp = client.get("/api/help/nearby?lat=10.5&lon=78.5", headers=farmer["headers"])
     assert resp.status_code == 200
     assert resp.json()["centres"] == [] and resp.json()["search_ok"] is False
     assert resp.json()["maps_search_url"]
+
+
+@respx.mock
+def test_nearby_falls_back_to_nominatim(client, farmer):
+    respx.post("https://overpass-api.de/api/interpreter").mock(return_value=httpx.Response(504))
+    respx.post("https://overpass.kumi.systems/api/interpreter").mock(return_value=httpx.Response(504))
+    respx.get("https://nominatim.openstreetmap.org/search").mock(return_value=httpx.Response(200, json=[
+        {"lat": "18.30", "lon": "83.90", "name": "Krishi Vigyan Kendra Amadalavalasa",
+         "address": {"town": "Amadalavalasa", "state_district": "Srikakulam"}}]))
+    resp = client.get("/api/help/nearby?lat=18.29&lon=83.89", headers=farmer["headers"])
+    body = resp.json()
+    assert body["search_ok"] is True
+    assert body["centres"][0]["name"] == "Krishi Vigyan Kendra Amadalavalasa"
+    assert body["centres"][0]["address"] == "Amadalavalasa, Srikakulam"
+    assert body["origin"] == {"latitude": 18.29, "longitude": 83.89}
