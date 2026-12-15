@@ -1,3 +1,5 @@
 language,sentences,to_english_chrF++,to_english_BLEU,from_english_chrF++,avg_seconds_per_pair
-kn,20,44.49,18.52,43.93,1.09
-te,20,40.91,22.91,35.79,2.06
+hi,20,55.7,28.57,46.96,1.13
+kn,20,44.49,18.52,43.93,1.27
+ta,20,45.1,22.31,53.39,1.25
+te,20,40.91,22.91,35.79,2.04

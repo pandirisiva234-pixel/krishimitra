@@ -6,5 +6,5 @@
   ],
   "out": "results\\stt",
   "whisper": "medium",
-  "beam": 1
+  "beam": 5
 }
